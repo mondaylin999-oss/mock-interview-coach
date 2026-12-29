@@ -1,0 +1,16 @@
+{
+  "name": "bengaluru-hacks-mock-interview-coach",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Mock Interview Coach prototype for Bengaluru Hacks 2027. Local rubric scoring, seeded questions, no paid API key.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  }
+}
