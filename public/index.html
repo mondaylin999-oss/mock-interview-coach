@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="data:," />
+    <title>Mock Interview Coach</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <header class="hero">
+      <p class="eyebrow">Bengaluru Hacks 2027 prototype</p>
+      <h1>Mock Interview Coach</h1>
+      <p class="lede">Practise a short campus interview with timed questions and local rubric feedback. No paid API key.</p>
+    </header>
+
+    <p id="banner" class="banner" hidden></p>
+
+    <section id="home-view" class="panel">
+      <div class="panel-head">
+        <h2>Choose a track</h2>
+        <button type="button" id="reset-btn" class="ghost">Reset demo data</button>
+      </div>
+      <div id="track-list" class="tracks"></div>
+      <h2>Past sessions</h2>
+      <div id="history-list"></div>
+    </section>
+
+    <section id="session-view" class="panel" hidden>
+      <div class="panel-head">
+        <h2 id="session-title">Interview</h2>
+        <span id="progress" class="meta"></span>
+      </div>
+      <p id="timer" class="meta"></p>
+      <p id="question-prompt" class="prompt"></p>
+      <p id="question-tip" class="meta"></p>
+      <div id="answer-block">
+        <label>
+          Your answer
+          <textarea id="answer-text" rows="7" placeholder="Write a short, specific answer."></textarea>
+        </label>
+        <div class="actions">
+          <button type="button" id="sample-btn" class="ghost">Fill sample answer</button>
+          <button type="button" id="submit-answer">Save answer and continue</button>
+        </div>
+      </div>
+      <div id="feedback" class="feedback" hidden></div>
+      <button type="button" id="finish-btn" hidden>Finish session</button>
+    </section>
+
+    <section id="result-view" class="panel" hidden>
+      <h2>Session result</h2>
+      <p id="result-score" class="score"></p>
+      <p id="result-summary"></p>
+      <div id="result-answers"></div>
+      <button type="button" id="back-home">Back to tracks</button>
+    </section>
+
+    <script src="/app.js"></script>
+  </body>
+</html>
