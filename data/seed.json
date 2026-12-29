@@ -1,0 +1,98 @@
+{
+  "tracks": [
+    {
+      "id": "swe",
+      "name": "Software intern",
+      "blurb": "Campus placement questions on projects, debugging, and teamwork.",
+      "minutes": 12,
+      "questions": [
+        {
+          "id": "swe-1",
+          "prompt": "Tell me about a project you built and the hardest bug you fixed.",
+          "keywords": ["project", "bug", "debug", "test", "fix", "cause"],
+          "tip": "Name the project, the bug, how you found the cause, and how you checked the fix."
+        },
+        {
+          "id": "swe-2",
+          "prompt": "How do you explain a technical choice to a teammate who disagrees?",
+          "keywords": ["listen", "tradeoff", "example", "agree", "reason", "team"],
+          "tip": "Show that you listen first, then compare tradeoffs with a concrete example."
+        },
+        {
+          "id": "swe-3",
+          "prompt": "What would you do if a feature works on your laptop but fails in review?",
+          "keywords": ["reproduce", "logs", "environment", "steps", "ask", "fix"],
+          "tip": "Walk through reproduce, compare environments, read logs, and share steps."
+        }
+      ]
+    },
+    {
+      "id": "data",
+      "name": "Data analyst intern",
+      "blurb": "Questions on messy data, a simple metric, and explaining a chart.",
+      "minutes": 12,
+      "questions": [
+        {
+          "id": "data-1",
+          "prompt": "A spreadsheet has missing values and duplicate rows. How do you start?",
+          "keywords": ["missing", "duplicate", "clean", "count", "document", "check"],
+          "tip": "Count the problems, decide a cleaning rule, and write down what you changed."
+        },
+        {
+          "id": "data-2",
+          "prompt": "How would you explain a drop in weekly sign-ups to a non-technical manager?",
+          "keywords": ["chart", "compare", "week", "reason", "question", "simple"],
+          "tip": "Use a simple comparison, name possible reasons, and say what you would check next."
+        },
+        {
+          "id": "data-3",
+          "prompt": "Tell me about a time you checked whether a number was trustworthy.",
+          "keywords": ["source", "sample", "check", "outlier", "total", "verify"],
+          "tip": "Mention the source, a sanity check, and what you did when the number looked off."
+        }
+      ]
+    },
+    {
+      "id": "product",
+      "name": "Product intern",
+      "blurb": "Questions on users, tradeoffs, and a small product decision.",
+      "minutes": 10,
+      "questions": [
+        {
+          "id": "prod-1",
+          "prompt": "Pick an app you use and name one problem a first-time user hits.",
+          "keywords": ["user", "first", "problem", "step", "confusing", "fix"],
+          "tip": "Name the user, the first-run step, and why that step is confusing."
+        },
+        {
+          "id": "prod-2",
+          "prompt": "You can ship only one of two features this week. How do you choose?",
+          "keywords": ["user", "impact", "effort", "risk", "measure", "choose"],
+          "tip": "Compare user impact, effort, and how you would measure the result."
+        },
+        {
+          "id": "prod-3",
+          "prompt": "Describe a time you changed your mind after hearing feedback.",
+          "keywords": ["feedback", "changed", "listen", "before", "after", "learn"],
+          "tip": "Use a short before-and-after story and what you learned."
+        }
+      ]
+    }
+  ],
+  "sampleAnswers": {
+    "swe-1": "In my campus project I built a library seat board. The hardest bug was a seat staying occupied after release. I reproduced it, found that the status field was not saved, added a test, and checked the fix on two browsers.",
+    "swe-2": "I listen to the teammate first, then explain the tradeoff with a small example. If their reason is stronger, I agree and we write the decision down for the team.",
+    "swe-3": "I ask for the exact steps, try to reproduce the failure, compare the environment, and read the logs. Then I share the fix and the steps I used."
+  },
+  "history": [
+    {
+      "id": "hist-1",
+      "trackId": "swe",
+      "trackName": "Software intern",
+      "startedAt": "2026-12-28T18:10:00",
+      "finishedAt": "2026-12-28T18:22:00",
+      "score": 78,
+      "summary": "Clear project story. Second answer needed a more concrete team example."
+    }
+  ]
+}
