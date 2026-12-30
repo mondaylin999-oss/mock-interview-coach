@@ -4,6 +4,14 @@ let session = null;
 let timerId = null;
 let remainingSeconds = 0;
 
+function escapeHtml(value) {
+  return String(value ?? "")
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;");
+}
+
 function stopTimer() {
   if (timerId) {
     clearInterval(timerId);
@@ -12,12 +20,14 @@ function stopTimer() {
 }
 
 function renderTimer() {
+  const timer = document.getElementById("timer");
   const minutes = Math.floor(Math.max(remainingSeconds, 0) / 60);
   const seconds = String(Math.max(remainingSeconds, 0) % 60).padStart(2, "0");
-  document.getElementById("timer").textContent =
+  timer.textContent =
     remainingSeconds > 0
       ? `Time left: ${minutes}:${seconds}`
       : "Time is up. You can still finish and review your answers.";
+  timer.classList.toggle("is-up", remainingSeconds <= 0);
 }
 
 function startTimer(minutes) {
@@ -37,34 +47,56 @@ function showBanner(message) {
 }
 
 function show(view) {
+  document.body.dataset.view = view;
   document.getElementById("home-view").hidden = view !== "home";
   document.getElementById("session-view").hidden = view !== "session";
   document.getElementById("result-view").hidden = view !== "result";
 }
 
+function renderProgressBar() {
+  const bar = document.getElementById("progress-bar");
+  if (!bar || !session) return;
+  const total = session.questions.length || 1;
+  const answered = session.answers.length;
+  bar.style.width = `${Math.min(100, Math.round((answered / total) * 100))}%`;
+}
+
 function renderHome() {
   document.getElementById("track-list").innerHTML = home.tracks
     .map(
-      (track) => `
-        <article class="track">
-          <h3>${track.name}</h3>
-          <p class="meta">${track.blurb}</p>
-          <p class="meta">${track.questionCount} questions · ${track.minutes} min</p>
-          <button type="button" data-track="${track.id}">Start mock interview</button>
+      (track, index) => `
+        <article class="track" data-track-card="${escapeHtml(track.id)}">
+          <div class="track-top">
+            <span class="track-index">Track ${String(index + 1).padStart(2, "0")}</span>
+            <span class="pill">${escapeHtml(track.minutes)} min</span>
+          </div>
+          <h3>${escapeHtml(track.name)}</h3>
+          <p class="meta">${escapeHtml(track.blurb)}</p>
+          <div class="track-meta">
+            <span class="pill">${escapeHtml(track.questionCount)} questions</span>
+            <span class="pill">${escapeHtml(track.minutes)} min session</span>
+          </div>
+          <button type="button" data-track="${escapeHtml(track.id)}">Start mock interview</button>
         </article>
       `
     )
     .join("");
-  document.getElementById("history-list").innerHTML = home.history
-    .map(
-      (item) => `
+  const history = home.history || [];
+  document.getElementById("history-list").innerHTML = history.length
+    ? history
+        .map(
+          (item) => `
         <article class="history-item">
-          <strong>${item.trackName}</strong> · score ${item.score}
-          <div class="meta">${item.summary}</div>
+          <div>
+            <strong>${escapeHtml(item.trackName)}</strong>
+            <div class="meta">${escapeHtml(item.summary)}</div>
+          </div>
+          <span class="score-badge">${escapeHtml(item.score)}</span>
         </article>
       `
-    )
-    .join("");
+        )
+        .join("")
+    : `<p class="empty-history">No finished sessions yet. Start a track to create the first practice round.</p>`;
 }
 
 function renderSession() {
@@ -74,6 +106,7 @@ function renderSession() {
     `Question ${Math.min(session.currentIndex + 1, session.questions.length)} of ${session.questions.length}`;
   document.getElementById("feedback").hidden = true;
   document.getElementById("answer-text").value = "";
+  renderProgressBar();
   if (!question) {
     document.getElementById("question-prompt").textContent = "All questions answered.";
     document.getElementById("question-tip").textContent = "Finish the session to see your score.";
@@ -94,9 +127,9 @@ function renderResult() {
     .map(
       (item) => `
         <article class="answer-card">
-          <strong>${item.prompt}</strong>
-          <p>${item.text}</p>
-          <p class="meta">Score ${item.feedback.score}. ${item.feedback.notes.join(" ")}</p>
+          <strong>${escapeHtml(item.prompt)}</strong>
+          <p>${escapeHtml(item.text)}</p>
+          <p class="meta">Score ${escapeHtml(item.feedback.score)}. ${escapeHtml(item.feedback.notes.join(" "))}</p>
         </article>
       `
     )
@@ -122,7 +155,8 @@ async function post(url, body) {
 }
 
 document.getElementById("track-list").addEventListener("click", async (event) => {
-  const trackId = event.target.getAttribute("data-track");
+  const button = event.target.closest("[data-track]");
+  const trackId = button && button.getAttribute("data-track");
   if (!trackId) return;
   try {
     session = await post("/api/sessions", { trackId });
@@ -151,9 +185,10 @@ document.getElementById("submit-answer").addEventListener("click", async () => {
     session = result.session;
     const feedback = document.getElementById("feedback");
     feedback.hidden = false;
-    feedback.innerHTML = `<strong>Score ${result.feedback.score}</strong><p>${result.feedback.notes.join(" ")}</p>`;
+    feedback.innerHTML = `<strong>Score ${escapeHtml(result.feedback.score)}</strong><p>${escapeHtml(result.feedback.notes.join(" "))}</p>`;
     renderSession();
     feedback.hidden = false;
+    showBanner("");
   } catch (error) {
     showBanner(error.message);
   }
@@ -165,6 +200,7 @@ document.getElementById("finish-btn").addEventListener("click", async () => {
     stopTimer();
     renderResult();
     show("result");
+    showBanner("");
   } catch (error) {
     showBanner(error.message);
   }
@@ -173,11 +209,12 @@ document.getElementById("finish-btn").addEventListener("click", async () => {
 document.getElementById("back-home").addEventListener("click", async () => {
   stopTimer();
   await loadHome();
+  showBanner("");
 });
 
 document.getElementById("reset-btn").addEventListener("click", async () => {
-  home = await post("/api/reset");
-  renderHome();
+  await post("/api/reset");
+  await loadHome();
   showBanner("Demo data restored from the seed file.");
 });
 
