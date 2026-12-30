@@ -47,6 +47,7 @@ function showBanner(message) {
 }
 
 function show(view) {
+  document.body.dataset.view = view;
   document.getElementById("home-view").hidden = view !== "home";
   document.getElementById("session-view").hidden = view !== "session";
   document.getElementById("result-view").hidden = view !== "result";
@@ -86,9 +87,11 @@ function renderHome() {
         .map(
           (item) => `
         <article class="history-item">
-          <strong>${escapeHtml(item.trackName)}</strong>
+          <div>
+            <strong>${escapeHtml(item.trackName)}</strong>
+            <div class="meta">${escapeHtml(item.summary)}</div>
+          </div>
           <span class="score-badge">${escapeHtml(item.score)}</span>
-          <div class="meta">${escapeHtml(item.summary)}</div>
         </article>
       `
         )
@@ -185,6 +188,7 @@ document.getElementById("submit-answer").addEventListener("click", async () => {
     feedback.innerHTML = `<strong>Score ${escapeHtml(result.feedback.score)}</strong><p>${escapeHtml(result.feedback.notes.join(" "))}</p>`;
     renderSession();
     feedback.hidden = false;
+    showBanner("");
   } catch (error) {
     showBanner(error.message);
   }
@@ -196,6 +200,7 @@ document.getElementById("finish-btn").addEventListener("click", async () => {
     stopTimer();
     renderResult();
     show("result");
+    showBanner("");
   } catch (error) {
     showBanner(error.message);
   }
@@ -204,11 +209,12 @@ document.getElementById("finish-btn").addEventListener("click", async () => {
 document.getElementById("back-home").addEventListener("click", async () => {
   stopTimer();
   await loadHome();
+  showBanner("");
 });
 
 document.getElementById("reset-btn").addEventListener("click", async () => {
-  home = await post("/api/reset");
-  renderHome();
+  await post("/api/reset");
+  await loadHome();
   showBanner("Demo data restored from the seed file.");
 });
 
